@@ -74,4 +74,9 @@ class Store extends Model
     {
         return $this->hasMany(Product::class, 'storeId');
     }
+
+    public function jobVacancies(): HasMany
+    {
+        return $this->hasMany(JobVacancy::class, 'storeId');
+    }
 }

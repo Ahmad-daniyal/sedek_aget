@@ -1,17 +1,20 @@
 import { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext.jsx';
+import { homePathForRole } from '../../utils/roles.js';
 
 const navLinks = [
   { to: '/', label: 'Beranda', end: true },
   { to: '/jelajah', label: 'Jelajahi UMKM' },
-  { to: '/peta', label: 'Peta UMKM' }
+  { to: '/peta', label: 'Peta UMKM' },
+  { to: '/lowongan', label: 'Lowongan' }
 ];
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const dashboardPath = user ? homePathForRole(user.role) : '/masuk';
 
   async function handleLogout() {
     await logout();
@@ -27,7 +30,7 @@ export default function Navbar() {
             <i className="bi bi-shop-window" />
           </span>
           <span className="brand__text">
-            sedek<span>_aget</span>
+            lokalin<span>.</span>
           </span>
         </Link>
 
@@ -50,6 +53,13 @@ export default function Navbar() {
                 <span className="site-nav__user">
                   <i className="bi bi-person-circle" /> {user.name}
                 </span>
+                <Link
+                  to={dashboardPath}
+                  className="btn-app btn-app--primary"
+                  onClick={() => setOpen(false)}
+                >
+                  Dashboard
+                </Link>
                 <button type="button" className="btn-app btn-app--ghost" onClick={handleLogout}>
                   Keluar
                 </button>

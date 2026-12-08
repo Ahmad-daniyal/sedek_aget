@@ -1,10 +1,12 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext.jsx';
+import { homePathForRole } from '../utils/roles.js';
 
 export default function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [form, setForm] = useState({ email: '', password: '' });
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -20,8 +22,10 @@ export default function LoginPage() {
     setSubmitting(true);
 
     try {
-      await login(form);
-      navigate('/');
+      const user = await login(form);
+      const next = searchParams.get('next');
+      const target = next && next.startsWith('/') && !next.startsWith('//') ? next : homePathForRole(user.role);
+      navigate(target, { replace: true });
     } catch (err) {
       setError(err.message || 'Gagal masuk. Coba lagi.');
     } finally {
@@ -36,20 +40,20 @@ export default function LoginPage() {
           <span className="pill pill--light">
             <i className="bi bi-shop-window" /> selamat datang kembali
           </span>
-          <h1>Belanja dan kelola usaha dalam satu akun.</h1>
+          <h1>Satu akun untuk belanja, berjualan, dan mencari kerja.</h1>
           <p>
-            Sebagai pembeli, kamu bisa belanja dan booking. Sebagai penjual, kelola toko, pesanan,
-            dan laporan dalam satu dashboard.
+            Masuk untuk melanjutkan aktivitas sesuai peran akunmu. Dashboard Lokalin otomatis
+            menyesuaikan apakah kamu pembeli, penjual, atau admin.
           </p>
           <ul className="auth-benefits">
             <li>
               <i className="bi bi-check2-circle" /> Temukan UMKM terverifikasi
             </li>
             <li>
-              <i className="bi bi-check2-circle" /> Pre-order dan booking layanan
+              <i className="bi bi-check2-circle" /> Kelola toko dan produk
             </li>
             <li>
-              <i className="bi bi-check2-circle" /> Pantau pesanan dan transaksi
+              <i className="bi bi-check2-circle" /> Pasang dan lamar lowongan kerja
             </li>
           </ul>
         </div>
@@ -105,9 +109,9 @@ export default function LoginPage() {
           </p>
 
           <div className="auth-demo">
-            <span>Akun demo pembeli</span>
-            <code>pembeli@sedekaget.id</code>
-            <code>Buyer123!</code>
+            <span>Akun demo (dari seeder lokal)</span>
+            <code>pembeli@lokalin.id · Buyer123!</code>
+            <code>penjual@lokalin.id · Seller123!</code>
           </div>
         </div>
       </div>

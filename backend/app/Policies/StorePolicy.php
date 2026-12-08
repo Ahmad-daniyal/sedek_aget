@@ -14,21 +14,28 @@ class StorePolicy
 
     public function view(?User $user, Store $store): bool
     {
-        return $store->status === 'ACTIVE' || $user?->role === 'ADMIN' || $user?->id === $store->ownerId;
+        return $store->status === 'ACTIVE'
+            || $user?->hasRole(User::ROLE_ADMIN)
+            || $user?->id === $store->ownerId;
     }
 
     public function create(User $user): bool
     {
-        return in_array($user->role, ['CUSTOMER', 'ADMIN'], true);
+        return $user->hasRole(User::ROLE_SELLER);
     }
 
     public function update(User $user, Store $store): bool
     {
-        return $user->role === 'ADMIN' || $user->id === $store->ownerId;
+        return $user->hasRole(User::ROLE_ADMIN) || $user->id === $store->ownerId;
     }
 
     public function delete(User $user, Store $store): bool
     {
-        return $user->role === 'ADMIN' || $user->id === $store->ownerId;
+        return $user->hasRole(User::ROLE_ADMIN) || $user->id === $store->ownerId;
+    }
+
+    public function updateStatus(User $user): bool
+    {
+        return $user->hasRole(User::ROLE_ADMIN);
     }
 }

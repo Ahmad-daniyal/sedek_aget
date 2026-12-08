@@ -44,8 +44,24 @@ class User extends Authenticatable
         return $this->passwordHash;
     }
 
+    public const ROLE_ADMIN = 'ADMIN';
+
+    public const ROLE_SELLER = 'SELLER';
+
+    public const ROLE_BUYER = 'BUYER';
+
     public function stores(): HasMany
     {
         return $this->hasMany(Store::class, 'ownerId');
+    }
+
+    public function jobVacancies(): HasMany
+    {
+        return $this->hasMany(JobVacancy::class, 'createdById');
+    }
+
+    public function hasRole(string ...$roles): bool
+    {
+        return in_array($this->role, $roles, true);
     }
 }

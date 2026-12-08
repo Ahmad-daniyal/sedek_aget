@@ -51,6 +51,8 @@ tim:
 - **Dilarang:** Express.js, Node.js sebagai backend, TypeScript, Next.js, Vue,
   Nuxt, CodeIgniter, Tailwind CSS. Blade tidak dipakai sebagai frontend.
 - Penamaan teknis konsisten memakai `sedek_aget` (repo, folder root, database).
+- **Brand produk:** UI dan dokumentasi memakai **Lokalin**; identitas teknis
+  (`sedek_aget`, nama database, package, env, folder) tidak diubah.
 
 > PERUBAHAN 19 November 2026: aturan lama yang melarang Laravel dan menetapkan
 > Express/Prisma/BullMQ sudah diganti. Semua dokumen `konteks/` mengikuti

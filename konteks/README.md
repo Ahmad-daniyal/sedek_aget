@@ -1,10 +1,10 @@
-# sedek_aget
+# Lokalin (sedek_aget)
 
 Marketplace digital UMKM lokal — proyek **Lomba Clean Code Web Programming —
 INFORMIND FEST VOL. II** (HIMAIF UNIBI), subtema **EKRAF (Ekonomi Kreatif)**.
 
-> Nama produk final menyusul. `sedek_aget` dipakai sebagai nama teknis yang
-> konsisten untuk repo, folder root, dan database.
+> **Brand produk:** **Lokalin** dipakai pada UI dan dokumentasi. Nama teknis
+> `sedek_aget` (repo, folder root, database, package, env) tetap dipertahankan.
 
 ## Deskripsi
 
@@ -18,6 +18,9 @@ layanan. Pendaftaran usaha diverifikasi secara inklusif berbasis bukti
 ## Fitur Utama
 
 - Marketplace produk & jasa multi-vendor UMKM.
+- Sistem peran **ADMIN / SELLER / BUYER** dengan RBAC dan dashboard terpisah.
+- Pengelolaan toko dan produk oleh penjual (scoped ke pemiliknya).
+- Lowongan pekerjaan dari UMKM + moderasi admin.
 - Direktori & peta UMKM lokal (Google Maps JavaScript API).
 - Pre-order / pesanan khusus dan booking layanan (pickup / delivery).
 - Pembayaran online (Midtrans Snap) dan pembayaran langsung di toko.

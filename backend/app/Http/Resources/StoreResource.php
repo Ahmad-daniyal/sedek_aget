@@ -26,6 +26,11 @@ class StoreResource extends JsonResource
             'rating' => $this->rating,
             'reviewCount' => $this->reviewCount,
             'categories' => CategoryResource::collection($this->whenLoaded('categories')),
+            'owner' => $this->whenLoaded('owner', fn () => [
+                'id' => $this->owner->id,
+                'name' => $this->owner->name,
+                'email' => $this->owner->email,
+            ]),
             'productCount' => $this->whenCounted('products', $this->products_count, 0),
         ];
     }

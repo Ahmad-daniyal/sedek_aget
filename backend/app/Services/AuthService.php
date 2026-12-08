@@ -14,7 +14,7 @@ final class AuthService
             'email' => $data['email'],
             'phone' => $data['phone'] ?? null,
             'passwordHash' => Hash::make($data['password']),
-            'role' => 'CUSTOMER',
+            'role' => $data['accountType'] ?? User::ROLE_BUYER,
         ]);
     }
 

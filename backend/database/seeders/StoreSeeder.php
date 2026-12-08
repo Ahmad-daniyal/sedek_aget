@@ -123,11 +123,18 @@ class StoreSeeder extends Seeder
 
     public function run(): void
     {
-        $ownerId = User::where('email', 'admin@sedekaget.id')->value('id');
+        $owner = User::where('role', User::ROLE_SELLER)->orderBy('id')->first()
+            ?? User::where('role', User::ROLE_ADMIN)->orderBy('id')->first();
+
+        if (! $owner) {
+            $this->command?->warn('Lewati seed toko: belum ada akun penjual atau admin');
+
+            return;
+        }
 
         foreach (self::STORES as $data) {
             $attributes = [
-                'ownerId' => $ownerId,
+                'ownerId' => $owner->id,
                 'name' => $data['name'],
                 'description' => $data['description'],
                 'phone' => $data['phone'],

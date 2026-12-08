@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\AuthenticateApi;
+use App\Http\Middleware\EnsureUserRole;
 use App\Models\Store;
 use App\Models\User;
 use App\Support\ApiResponse;
@@ -24,7 +25,10 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->statefulApi();
-        $middleware->alias(['auth.api' => AuthenticateApi::class]);
+        $middleware->alias([
+            'auth.api' => AuthenticateApi::class,
+            'role' => EnsureUserRole::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

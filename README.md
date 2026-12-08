@@ -1,9 +1,12 @@
-# sedek_aget
+# Lokalin (sedek_aget)
 
 Marketplace digital UMKM lokal — menghubungkan masyarakat dengan pedagang,
 warung, usaha rumahan, hingga penyedia jasa di sekitarnya. Proyek untuk
 **Lomba Clean Code Web Programming — INFORMIND FEST VOL. II**, subtema
 **EKRAF (Ekonomi Kreatif)**.
+
+> **Brand produk:** **Lokalin** dipakai pada UI dan dokumentasi. Nama teknis
+> `sedek_aget` (repo, folder root, database, package, env) tetap dipertahankan.
 
 > **Wajib dibaca:** sebelum mengerjakan proyek, baca seluruh isi
 > [`konteks/`](./konteks/) dan [`AGENTS.md`](./AGENTS.md). Folder `konteks/`
@@ -13,18 +16,22 @@ warung, usaha rumahan, hingga penyedia jasa di sekitarnya. Proyek untuk
 
 Base web fullstack sudah tersedia:
 
+- **Peran & RBAC** — `ADMIN`, `SELLER`, `BUYER` dengan middleware `role:...` di
+  backend, guarded route di frontend, dan dashboard terpisah per peran.
 - **Frontend** — React + Vite dengan desain modern minimalis emerald: landing
-  page, jelajah UMKM, peta UMKM, halaman masuk & daftar, responsif.
+  page, jelajah UMKM, peta UMKM, lowongan pekerjaan publik, halaman masuk &
+  daftar (pilih jenis akun), dashboard admin/penjual/pembeli, responsif.
 - **Backend** — REST API Laravel 13 + Eloquent: autentikasi Sanctum SPA cookie
-  (`HttpOnly` + CSRF), daftar UMKM & kategori, seed data contoh, dan fondasi
-  queue Redis.
-- **Fallback data** — halaman tetap tampil dengan data contoh saat API belum
-  berjalan.
+  (`HttpOnly` + CSRF), daftar UMKM & kategori, CRUD toko/produk penjual,
+  lowongan pekerjaan + moderasi admin, seed data contoh, dan fondasi queue
+  Redis.
+- **Fallback data** — halaman publik tetap tampil dengan data contoh saat API
+  belum berjalan.
 
-Fitur bertahap berikutnya (sesuai roadmap): dashboard pembeli/penjual/admin,
-keranjang & checkout, pre-order, booking layanan, webhook Midtrans, pipeline AI
-verifikasi penuh, dan laporan Chart.js. Fitur-fitur ini **belum** diimplementasikan
-— lihat `konteks/konsep.md` untuk rencananya.
+Fitur bertahap berikutnya (sesuai roadmap): keranjang & checkout, pre-order,
+booking layanan, webhook Midtrans, pipeline AI verifikasi penuh, dan laporan
+Chart.js. Fitur-fitur ini **belum** diimplementasikan — lihat
+`konteks/konsep.md` untuk rencananya.
 
 ## Tech stack
 
@@ -56,25 +63,25 @@ sedek_aget/
 │       ├── contexts/         # AuthContext
 │       ├── data/             # fallback data demo
 │       ├── hooks/            # useFetch
-│       ├── pages/            # Home, Explore, Map, Login, Register, 404
-│       ├── routes/           # AppRoutes
-│       └── services/         # api, authService, storeService
+│       ├── pages/            # publik, admin/, seller/, buyer/
+│       ├── routes/           # AppRoutes + guarded routes per peran
+│       └── services/         # api, auth, store, job, seller, admin, buyer
 ├── backend/                  # Laravel 13 + PHP
 │   ├── app/
 │   │   ├── Contracts/        # antarmuka layanan AI (swappable)
-│   │   ├── Http/             # Controllers/Api, Requests, Resources
+│   │   ├── Http/             # Controllers/Api, Requests, Resources, Middleware
 │   │   ├── Jobs/             # ProcessAiVerification (mock/fallback)
-│   │   ├── Models/           # 6 model Eloquent
-│   │   ├── Policies/         # StorePolicy
-│   │   ├── Services/         # Auth, Store, Category, Mock AI
-│   │   └── Support/          # ApiResponse (envelope JSON)
-│   ├── bootstrap/app.php     # routing, middleware, exception handler
+│   │   ├── Models/           # User, Store, Product, Category, JobVacancy, dll.
+│   │   ├── Policies/         # Store, Product, JobVacancy
+│   │   ├── Services/         # Auth, Store, Product, JobVacancy, Dashboard, dll.
+│   │   └── Support/          # ApiResponse, UniqueSlug
+│   ├── bootstrap/app.php     # routing, middleware (role), exception handler
 │   ├── config/               # app, cors, database, sanctum, queue, services
 │   ├── database/
-│   │   ├── migrations/       # 6 tabel domain + cache/jobs/token
-│   │   └── seeders/          # kategori, user, toko & produk
-│   ├── routes/api.php        # 8 endpoint publik/auth
-│   └── tests/Feature/        # health, auth, stores, categories
+│   │   ├── migrations/       # tabel domain + cache/jobs/token
+│   │   └── seeders/          # kategori, user, toko, produk, lowongan
+│   ├── routes/api.php        # publik, auth, seller, admin, buyer
+│   └── tests/Feature/        # health, auth, role, store/product, job
 ├── konteks/                  # dokumen acuan proyek
 ├── .github/workflows/        # CI lint + test + build
 ├── docker-compose.yml        # MySQL 8.4 + Redis (development)
@@ -155,28 +162,54 @@ HTTP referrer `http://localhost:5173/*` (dan domain produksi nanti).
 
 ## Akun demo (hasil seed)
 
-| Peran    | Email                    | Password   |
-| -------- | ------------------------ | ---------- |
-| Admin    | `admin@sedekaget.id`     | `Admin123!` |
-| Pembeli  | `pembeli@sedekaget.id`   | `Buyer123!` |
+Seeder membaca kredensial dari `backend/.env` (tidak ada password di source).
+Isi variabel berikut sebelum `php artisan db:seed`:
+
+| Peran    | Variabel `.env`                                            |
+| -------- | ---------------------------------------------------------- |
+| Admin    | `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`              |
+| Penjual  | `DEMO_SELLER_NAME`, `DEMO_SELLER_EMAIL`, `DEMO_SELLER_PASSWORD` |
+| Pembeli  | `DEMO_BUYER_NAME`, `DEMO_BUYER_EMAIL`, `DEMO_BUYER_PASSWORD`    |
+
+Contoh nilai lokal ada di `backend/.env.example`. Akun admin **hanya** dibuat
+lewat seeder, tidak pernah lewat registrasi publik.
 
 ## Endpoint API
 
-| Method | Endpoint              | Keterangan                          | Auth |
-| ------ | --------------------- | ----------------------------------- | ---- |
-| GET    | `/api/health`         | Status API                          | —    |
-| POST   | `/api/auth/register`  | Registrasi akun                     | —    |
-| POST   | `/api/auth/login`     | Login (set session cookie HttpOnly) | —    |
-| POST   | `/api/auth/logout`    | Logout                              | Ya   |
-| GET    | `/api/auth/me`        | Profil pengguna aktif               | Ya   |
-| GET    | `/api/stores`         | Daftar UMKM aktif                   | —    |
-| GET    | `/api/stores/:slug`   | Detail UMKM                         | —    |
-| GET    | `/api/categories`     | Daftar kategori usaha               | —    |
+| Method | Endpoint                          | Keterangan                          | Auth    |
+| ------ | --------------------------------- | ----------------------------------- | ------- |
+| GET    | `/api/health`                     | Status API                          | —       |
+| POST   | `/api/auth/register`              | Registrasi (`accountType` BUYER/SELLER) | —   |
+| POST   | `/api/auth/login`                 | Login (set session cookie HttpOnly) | —       |
+| POST   | `/api/auth/logout`                | Logout                              | Ya      |
+| GET    | `/api/auth/me`                    | Profil pengguna aktif               | Ya      |
+| GET    | `/api/stores`                     | Daftar UMKM aktif                   | —       |
+| GET    | `/api/stores/:slug`               | Detail UMKM                         | —       |
+| GET    | `/api/categories`                 | Daftar kategori usaha               | —       |
+| GET    | `/api/jobs`                       | Lowongan terbit (`q`, `type`, `location`, `page`) | — |
+| GET    | `/api/jobs/meta`                  | Opsi filter lowongan                | —       |
+| GET    | `/api/jobs/:slug`                 | Detail lowongan terbit              | —       |
+| GET    | `/api/seller/dashboard`           | Ringkasan penjual                   | SELLER  |
+| GET/POST/PUT | `/api/seller/store`          | Profil toko penjual                 | SELLER  |
+| GET/POST/PUT/DELETE | `/api/seller/products[/:id]` | CRUD produk milik sendiri   | SELLER  |
+| GET/POST/PUT/DELETE | `/api/seller/jobs[/:id]`     | CRUD lowongan milik sendiri | SELLER  |
+| POST   | `/api/seller/jobs/:id/publish`    | Terbitkan lowongan                  | SELLER  |
+| POST   | `/api/seller/jobs/:id/close`      | Tutup lowongan                      | SELLER  |
+| GET    | `/api/buyer/dashboard`            | Ringkasan pembeli                   | BUYER   |
+| GET    | `/api/admin/dashboard`            | Ringkasan platform                  | ADMIN   |
+| GET    | `/api/admin/users`                | Daftar pengguna                     | ADMIN   |
+| PATCH  | `/api/admin/users/:id/role`       | Ubah peran SELLER/BUYER             | ADMIN   |
+| GET    | `/api/admin/stores`               | Daftar toko                         | ADMIN   |
+| PATCH  | `/api/admin/stores/:id/status`    | Verifikasi/suspend toko             | ADMIN   |
+| GET    | `/api/admin/jobs`                 | Semua lowongan                      | ADMIN   |
+| PATCH  | `/api/admin/jobs/:id/moderate`    | Tutup/buka kembali lowongan         | ADMIN   |
+| DELETE | `/api/admin/jobs/:id`             | Hapus lowongan                      | ADMIN   |
 
 Query opsional untuk `/api/stores`: `?search=` dan `?category=`.
 
 Respons sukses dibungkus `{ "success": true, "data": ... }`; error
 `{ "success": false, "message": "...", "details": [{ "path", "message" }] }`.
+Akses tanpa login menghasilkan 401, peran yang salah menghasilkan 403.
 
 ## Scripts
 
@@ -212,6 +245,24 @@ Respons sukses dibungkus `{ "success": true, "data": ... }`; error
   struktur & konvensi kode.
 
 ## Catatan perubahan
+
+### 8 Desember 2026
+
+- Menambahkan sistem peran **ADMIN / SELLER / BUYER** (menggantikan
+  `ADMIN / CUSTOMER`), middleware `role:...`, policy `Store`, `Product`, dan
+  `JobVacancy`, serta registrasi publik dengan pilihan jenis akun
+  (`accountType` BUYER/SELLER). Admin hanya dibuat lewat seeder.
+- Menambahkan dashboard terpisah: admin (pengguna, toko, moderasi lowongan),
+  penjual (profil toko, produk, lowongan), pembeli (ringkasan + lowongan).
+- Menambahkan fitur **Lowongan Pekerjaan**: tabel `job_vacancies`, model,
+  endpoint publik & penjual, moderasi admin, halaman daftar/detail, serta form
+  pengelolaan lowongan.
+- Seeder akun demo kini membaca `ADMIN_*`, `DEMO_SELLER_*`, `DEMO_BUYER_*` dari
+  `.env` (kredensial tidak lagi ditulis di source). Toko contoh dimiliki akun
+  penjual demo.
+- Brand UI/dokumentasi menjadi **Lokalin**; nama teknis `sedek_aget` tetap.
+- Menambahkan feature test peran, toko/produk, dan lowongan (total 28 test)
+  serta dokumentasi `konteks/` disinkronkan.
 
 ### 19 November 2026
 

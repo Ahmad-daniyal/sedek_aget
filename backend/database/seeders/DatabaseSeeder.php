@@ -12,6 +12,7 @@ class DatabaseSeeder extends Seeder
             CategorySeeder::class,
             UserSeeder::class,
             StoreSeeder::class,
+            JobSeeder::class,
         ]);
     }
 }

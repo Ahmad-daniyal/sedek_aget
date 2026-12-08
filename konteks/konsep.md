@@ -202,10 +202,18 @@ Admin mengelola keseluruhan platform:
 - Aktivitas dan keamanan.
 
 ### Konsep database peran
-   
-`users.role` cukup membedakan `admin` dan `customer`. Status penjual
-ditentukan dari toko atau pengajuan usaha yang sudah disetujui, bukan dengan
-mengubah akun menjadi role penjual yang menghilangkan kemampuan pembeli.
+
+> **Pembaruan 8 Desember 2026:** konsep awal `admin`/`customer` diganti menjadi
+> tiga peran tersimpan: `ADMIN`, `SELLER`, dan `BUYER` (nilai `CUSTOMER` lama
+> dimigrasikan ke `BUYER`). Registrasi publik hanya boleh membuat `BUYER` atau
+> `SELLER`; akun `ADMIN` hanya dibuat lewat seeder.
+
+`users.role` membedakan `ADMIN`, `SELLER`, dan `BUYER`. Peran `SELLER` adalah
+akun yang boleh memiliki toko, mengelola produk, dan memasang lowongan
+pekerjaan. Peran `BUYER` hanya mengakses data publik dan dashboard pembeli.
+Admin dapat mengubah peran pengguna antara `SELLER` dan `BUYER`, tetapi tidak
+dapat mengangkat admin baru lewat endpoint. Hak akses tetap diperiksa di
+backend melalui middleware `role:...` dan policy, bukan hanya di frontend.
 
 ## 6. Sistem pendaftaran dan profil UMKM
 
@@ -727,6 +735,7 @@ dan migrasi Eloquent. **Belum** dibuat saat ini.
 | ------------------------- | ------------------------- |
 | Dashboard                 | Ringkasan aktivitas       |
 | Jelajahi UMKM             | Mencari toko              |
+| Lowongan Pekerjaan        | Melihat lowongan terbit   |
 | Katalog Produk & Layanan  | Melihat produk dan jasa   |
 | Peta UMKM                 | Melihat lokasi usaha      |
 | Keranjang                 | Mengelola belanja         |
@@ -746,6 +755,7 @@ dan migrasi Eloquent. **Belum** dibuat saat ini.
 | Dashboard Toko       | Ringkasan usaha           |
 | Profil Toko & Lokasi | Mengelola informasi toko  |
 | Manajemen Produk     | CRUD produk               |
+| Kelola Lowongan      | CRUD & publikasi lowongan |
 | Manajemen Layanan    | CRUD layanan              |
 | Manajemen Stok       | Mengelola persediaan      |
 | Pesanan Masuk        | Mengelola pesanan         |
@@ -762,6 +772,7 @@ dan migrasi Eloquent. **Belum** dibuat saat ini.
 | ----------------------- | ----------------------- |
 | Dashboard               | Ringkasan platform      |
 | Manajemen Pengguna      | Mengelola akun          |
+| Moderasi Lowongan       | Meninjau & menutup lowongan |
 | Verifikasi UMKM         | Mengelola pengajuan     |
 | AI Verification Center  | Memantau pemeriksaan AI |
 | Kategori Usaha          | Mengelola kategori      |

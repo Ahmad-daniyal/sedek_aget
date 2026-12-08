@@ -39,9 +39,11 @@ export function AuthProvider({ children }) {
     setUser(null);
   }, []);
 
+  const hasRole = useCallback((...roles) => (user ? roles.includes(user.role) : false), [user]);
+
   const value = useMemo(
-    () => ({ user, loading, login, register, logout, refresh }),
-    [user, loading, login, register, logout, refresh]
+    () => ({ user, loading, login, register, logout, refresh, hasRole }),
+    [user, loading, login, register, logout, refresh, hasRole]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

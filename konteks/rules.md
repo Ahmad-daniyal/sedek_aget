@@ -59,7 +59,9 @@ Aturan tambahan:
 2. Ekstensi file frontend `.jsx`, backend `.php` — konsisten di seluruh proyek.
 3. Penamaan teknis konsisten memakai `sedek_aget` (repo, folder root,
    database) sampai nama produk final ditetapkan.
-4. Perubahan stack hanya boleh dilakukan lewat kesepakatan tim dan dicatat di
+4. **Brand produk** pada UI dan dokumentasi adalah **Lokalin**; identitas teknis
+   (`sedek_aget`, nama database, package, env, folder) tidak diubah.
+5. Perubahan stack hanya boleh dilakukan lewat kesepakatan tim dan dicatat di
    `README.md` (changelog).
 
 ## 4. Standar Clean Code & Arsitektur (bobot penilaian 35%)

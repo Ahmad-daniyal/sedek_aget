@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class RegisterRequest extends FormRequest
 {
@@ -16,6 +17,9 @@ class RegisterRequest extends FormRequest
         $this->merge([
             'email' => is_string($this->email) ? strtolower(trim($this->email)) : $this->email,
             'phone' => $this->phone === '' ? null : $this->phone,
+            'accountType' => is_string($this->accountType)
+                ? strtoupper(trim($this->accountType))
+                : $this->accountType,
         ]);
     }
 
@@ -26,6 +30,8 @@ class RegisterRequest extends FormRequest
             'email' => ['required', 'email', 'max:120', 'unique:users,email'],
             'phone' => ['nullable', 'string', 'min:8', 'max:20'],
             'password' => ['required', 'string', 'min:8', 'max:72'],
+            // Admin tidak pernah boleh dibuat lewat registrasi publik.
+            'accountType' => ['nullable', Rule::in(['BUYER', 'SELLER'])],
         ];
     }
 
@@ -40,6 +46,7 @@ class RegisterRequest extends FormRequest
             'phone.min' => 'Nomor telepon minimal 8 digit',
             'password.required' => 'Password wajib diisi',
             'password.min' => 'Password minimal 8 karakter',
+            'accountType.in' => 'Jenis akun harus Pembeli atau Penjual',
         ];
     }
 }

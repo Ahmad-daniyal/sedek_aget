@@ -698,7 +698,7 @@ sumber kebenaran.
 | ----------------------- | ---------------------- |
 | `src/app.js`, `src/server.js` | `bootstrap/app.php`, `routes/api.php`, `public/index.php` |
 | JWT cookie `jsonwebtoken` | Sanctum SPA cookie (`auth:sanctum`, CSRF) |
-| `requireAuth`, `requireRole` | `auth.api:sanctum` (`app/Http/Middleware/AuthenticateApi.php`) + `app/Policies/StorePolicy.php` |
+| `requireAuth`, `requireRole` | `auth.api:sanctum` (`app/Http/Middleware/AuthenticateApi.php`) + `role:*` (`app/Http/Middleware/EnsureUserRole.php`) + policy (`Store`, `Product`, `JobVacancy`) |
 | Zod schema | `app/Http/Requests/{RegisterRequest,LoginRequest}.php` |
 | `AppError` + `errorHandler` | Exception handler di `bootstrap/app.php` + `app/Support/ApiResponse.php` |
 | `modules/*/service.js` | `app/Services/*Service.php` |

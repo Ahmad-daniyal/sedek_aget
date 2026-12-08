@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Store;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 
 final class StoreService
@@ -39,5 +40,33 @@ final class StoreService
             ->with(['products' => fn ($builder) => $builder->where('isActive', true)->orderBy('name')])
             ->withCount('products')
             ->firstOrFail();
+    }
+
+    public function adminList(array $filters): LengthAwarePaginator
+    {
+        $query = Store::query()
+            ->with('owner')
+            ->withCount('products')
+            ->orderByDesc('createdAt');
+
+        if (! empty($filters['status'])) {
+            $query->where('status', strtoupper((string) $filters['status']));
+        }
+
+        if (! empty($filters['q'])) {
+            $term = trim((string) $filters['q']);
+            $query->where(fn ($builder) => $builder
+                ->where('name', 'like', "%{$term}%")
+                ->orWhere('address', 'like', "%{$term}%"));
+        }
+
+        return $query->paginate(15)->withQueryString();
+    }
+
+    public function updateStatus(Store $store, string $status): Store
+    {
+        $store->update(['status' => $status]);
+
+        return $store->refresh()->load('owner')->loadCount('products');
     }
 }

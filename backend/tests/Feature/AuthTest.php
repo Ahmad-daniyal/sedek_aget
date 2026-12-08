@@ -21,10 +21,34 @@ class AuthTest extends TestCase
             ->assertCreated()
             ->assertJsonPath('success', true)
             ->assertJsonPath('data.user.email', 'uji.pembeli@example.com')
-            ->assertJsonPath('data.user.role', 'CUSTOMER')
+            ->assertJsonPath('data.user.role', 'BUYER')
             ->assertJsonMissingPath('data.user.passwordHash');
 
         $this->assertDatabaseHas('users', ['email' => 'uji.pembeli@example.com']);
+    }
+
+    public function test_register_accepts_seller_account_type(): void
+    {
+        $this->postJson('/api/auth/register', [
+            'name' => 'Uji Penjual',
+            'email' => 'uji.penjual@example.com',
+            'password' => 'rahasia123',
+            'accountType' => 'SELLER',
+        ])
+            ->assertCreated()
+            ->assertJsonPath('data.user.role', 'SELLER');
+    }
+
+    public function test_register_cannot_create_admin(): void
+    {
+        $this->postJson('/api/auth/register', [
+            'name' => 'Uji Admin',
+            'email' => 'uji.admin@example.com',
+            'password' => 'rahasia123',
+            'accountType' => 'ADMIN',
+        ])
+            ->assertUnprocessable()
+            ->assertJsonPath('success', false);
     }
 
     public function test_validation_error_keeps_frontend_detail_shape(): void

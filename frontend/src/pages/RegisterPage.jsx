@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext.jsx';
+import { homePathForRole } from '../utils/roles.js';
 
-const initialForm = { name: '', email: '', phone: '', password: '' };
+const initialForm = { name: '', email: '', phone: '', password: '', accountType: 'BUYER' };
 
 export default function RegisterPage() {
   const { register } = useAuth();
@@ -22,8 +23,8 @@ export default function RegisterPage() {
     setSubmitting(true);
 
     try {
-      await register(form);
-      navigate('/');
+      const user = await register(form);
+      navigate(homePathForRole(user.role), { replace: true });
     } catch (err) {
       setError(err.message || 'Gagal mendaftar. Coba lagi.');
     } finally {
@@ -38,27 +39,27 @@ export default function RegisterPage() {
           <span className="pill pill--light">
             <i className="bi bi-stars" /> gratis untuk semua skala usaha
           </span>
-          <h1>Satu akun untuk belanja dan berjualan.</h1>
+          <h1>Satu akun untuk belanja, berjualan, dan mencari kerja.</h1>
           <p>
-            Mulai sebagai pembeli, lalu ajukan usahamu kapan saja. Verifikasi berbasis bukti membuat
-            usaha mikro tetap punya kesempatan yang sama.
+            Pilih jenis akun saat mendaftar. Pembeli dapat menjelajah UMKM dan lowongan, sedangkan
+            penjual dapat membuka toko, mengunggah produk, dan memasang lowongan.
           </p>
           <ul className="auth-benefits">
             <li>
               <i className="bi bi-check2-circle" /> Tanpa biaya pendaftaran
             </li>
             <li>
-              <i className="bi bi-check2-circle" /> Verifikasi inklusif berbasis bukti
+              <i className="bi bi-check2-circle" /> Dashboard sesuai peran
             </li>
             <li>
-              <i className="bi bi-check2-circle" /> Kelola toko dari satu dashboard
+              <i className="bi bi-check2-circle" /> Lowongan kerja dari UMKM lokal
             </li>
           </ul>
         </div>
 
         <div className="auth-card" data-aos="fade-left">
           <h2>Buat akun baru</h2>
-          <p className="auth-card__lead">Isi data di bawah untuk mulai menggunakan sedek_aget.</p>
+          <p className="auth-card__lead">Isi data di bawah untuk mulai menggunakan Lokalin.</p>
 
           <form className="auth-form" onSubmit={handleSubmit}>
             {error && (
@@ -66,6 +67,38 @@ export default function RegisterPage() {
                 {error}
               </div>
             )}
+
+            <fieldset className="account-type">
+              <legend>Jenis akun</legend>
+              <label className={`account-type__option ${form.accountType === 'BUYER' ? 'is-active' : ''}`}>
+                <input
+                  type="radio"
+                  name="accountType"
+                  value="BUYER"
+                  checked={form.accountType === 'BUYER'}
+                  onChange={handleChange}
+                />
+                <span>
+                  <i className="bi bi-bag-heart" />
+                  <strong>Pembeli</strong>
+                  <small>Jelajahi UMKM dan lowongan kerja</small>
+                </span>
+              </label>
+              <label className={`account-type__option ${form.accountType === 'SELLER' ? 'is-active' : ''}`}>
+                <input
+                  type="radio"
+                  name="accountType"
+                  value="SELLER"
+                  checked={form.accountType === 'SELLER'}
+                  onChange={handleChange}
+                />
+                <span>
+                  <i className="bi bi-shop" />
+                  <strong>Penjual</strong>
+                  <small>Buka toko, jual produk, pasang lowongan</small>
+                </span>
+              </label>
+            </fieldset>
 
             <label>
               Nama lengkap

@@ -11,7 +11,7 @@ export default function Footer() {
                 <i className="bi bi-shop-window" />
               </span>
               <span className="brand__text">
-                sedek<span>_aget</span>
+                lokalin<span>.</span>
               </span>
             </Link>
             <p>
@@ -24,6 +24,7 @@ export default function Footer() {
             <h4>Jelajahi</h4>
             <Link to="/jelajah">Semua UMKM</Link>
             <Link to="/peta">Peta UMKM</Link>
+            <Link to="/lowongan">Lowongan Kerja</Link>
             <Link to="/daftar">Daftar Usaha</Link>
           </div>
 
@@ -31,13 +32,13 @@ export default function Footer() {
             <h4>Untuk UMKM</h4>
             <span>Verifikasi AI</span>
             <span>Pre-order</span>
-            <span>Booking layanan</span>
+            <span>Pasang lowongan</span>
           </div>
 
           <div className="site-footer__col">
             <h4>Kontak</h4>
             <span>
-              <i className="bi bi-envelope" /> halo@sedekaget.id
+              <i className="bi bi-envelope" /> halo@lokalin.id
             </span>
             <span>
               <i className="bi bi-geo-alt" /> Bandung, Indonesia
@@ -46,7 +47,7 @@ export default function Footer() {
         </div>
 
         <div className="site-footer__bottom">
-          <span>© {new Date().getFullYear()} sedek_aget. Dibuat untuk UMKM lokal.</span>
+          <span>© {new Date().getFullYear()} Lokalin. Dibuat untuk UMKM lokal.</span>
           <span>Subtema EKRAF — INFORMIND FEST VOL. II</span>
         </div>
       </div>
